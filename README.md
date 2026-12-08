@@ -117,3 +117,38 @@ See [STAGE3_TEST_GUIDE.md](STAGE3_TEST_GUIDE.md) for the step-by-step local mult
 
 ### Verification status
 The supplied source package was inspected and updated. This editing environment does not have the .NET SDK or Windows Forms runtime, and it cannot connect to the user's SQL Server instance. Therefore a Windows `.NET 9` build, interactive UI test, database analysis run, and live TCP test have **not** been executed here. Run the steps in `STAGE3_TEST_GUIDE.md` on the target Windows environment before submission.
+
+
+## CS312 Lab 11 — Multithreading and Async Processing
+
+### Why does the UI freeze?
+
+In a Windows Forms application, the UI thread handles button clicks, screen updates, and user input. When a long-running operation runs directly on the UI thread, the application cannot process other interface events until the operation finishes. As a result, the application may temporarily stop responding. The Freeze Demo demonstrates this behavior.
+
+### How does the solution keep the UI responsive?
+
+The responsive-work demo uses `Task.Run` to execute long-running work in the background, allowing the UI thread to remain responsive. Progress is displayed through the ProgressBar and Status Label. The operation can be cancelled using `CancellationTokenSource` and `CancellationToken`.
+
+### Race Condition and Lock
+
+The Race Condition Demo runs concurrent operations that update a shared counter without synchronization. Some increments may be lost, causing the actual result to be lower than expected.
+
+The Safe Counter Demo uses `lock` to protect the shared counter. This prevents simultaneous updates to the protected section and ensures that the actual result matches the expected result.
+
+### Required Screenshots
+
+Include the following screenshots with the submission:
+
+1. `01-Freeze-Demo-Explanation.png`
+2. `02-Work-Running-With-Progress.png`
+3. `03-Cancelled-Operation.png`
+4. `04-Unsafe-Counter-Result.png`
+5. `05-Safe-Counter-Result.png`
+
+### Submission
+
+Submit the complete Visual Studio project as a ZIP file named:
+
+`CS312_Lab11_StudentID_Name.zip`
+
+Replace `StudentID` and `Name` with your own student ID and name.
