@@ -15,7 +15,7 @@ namespace Student_Grades_Management_System
             var button = new Button
             {
                 Name = "btnStageThree",
-                Text = "Async / TCP Chat",
+                Text = "Grade Updates / TCP",
                 Size = new Size(Math.Max(150, sidebar.ClientSize.Width - 12), 36),
                 Location = new Point(6, Math.Max(8, logoutControl.Top - 95)),
                 Anchor = AnchorStyles.Left | AnchorStyles.Right,
