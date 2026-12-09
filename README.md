@@ -5,71 +5,132 @@ A Windows Forms desktop application built with C# and .NET 9, using SQL Server.
 ## Requirements
 
 - Windows
-- Visual Studio with the **.NET desktop development** workload
+- Visual Studio 2022 with the **.NET desktop development** workload
 - .NET 9 SDK
-- SQL Server and SQL Server Management Studio (SSMS)
+- SQL Server
+- SQL Server Management Studio (SSMS)
 
-## Project setup
+## Project Setup
 
 1. Clone or download this repository.
-2. Open the solution file (`.slnx`) in Visual Studio.
+2. Open `Student_Grades_Management_System.slnx` in Visual Studio.
 3. In SQL Server Management Studio, open and execute:
+
    `Student_Grades_Management_System/Database/StudentGradesDB_Setup.sql`
-   (The exact relative path may differ if the project folder structure changes.)
-4. Configure the SQL Server instance for your computer:
+
+   The exact relative path may differ depending on the repository folder structure.
+
+4. Configure the SQL Server instance:
    - Set the Windows environment variable `STUDENT_GRADES_SQL_SERVER` to your SQL Server instance name.
-   - For example, a common local instance name is `localhost\SQLEXPRESS`.
-   - Restart Visual Studio after setting the variable.
-5. In Visual Studio, right-click the solution and select **Restore NuGet Packages**.
+   - Example: `localhost\SQLEXPRESS`.
+   - If the environment variable is not set, the application uses its configured default SQL Server instance: `DESKTOP-86VJV2K\SQLEXPRESS01`.
+   - Restart Visual Studio after setting the environment variable.
+
+5. Restore NuGet packages:
+   - Right-click the solution in Visual Studio.
+   - Select **Restore NuGet Packages**.
+
 6. Select **Build > Rebuild Solution**.
 7. Press **F5** to run the application.
 
-## Demo login
+## Demo Login
 
-See [`LOGIN_CREDENTIALS.txt`](LOGIN_CREDENTIALS.txt) for the demo login.
+See [`LOGIN_CREDENTIALS.txt`](LOGIN_CREDENTIALS.txt) for the demo login credentials.
 
-These credentials are for demonstration only. Do not use them for a real system.
+These credentials are for demonstration purposes only. Do not use them in a real system.
 
 ## Troubleshooting
 
-- If Visual Studio reports that `project.assets.json` is missing, restore NuGet packages and rebuild.
+- If Visual Studio reports that `project.assets.json` is missing, restore NuGet packages and rebuild the solution.
 - If the application cannot connect to SQL Server, verify that SQL Server is installed and that `STUDENT_GRADES_SQL_SERVER` contains the correct instance name.
 - Make sure the SQL setup script completed successfully before launching the application.
+- Ensure that the required .NET 9 SDK and Windows Desktop workload are installed.
 
-## Repository notes
+## Repository Notes
 
-Build output and local Visual Studio files such as `bin`, `obj`, `.vs`, and `*.user` should not be committed.
+Build output and local Visual Studio files should not be committed to the repository.
 
+Examples of files and folders to exclude:
 
+- `bin/`
+- `obj/`
+- `.vs/`
+- `*.user`
 
-## Database setup and portability
+## Database Setup and Portability
 
-### New database
-1. Open `Student_Grades_Management_System/Database/StudentGradesDB_Setup.sql` in SQL Server Management Studio and execute it. It creates the database, tables, sample records, and the grade audit table. The script intentionally stops if project tables already exist.
+### New Database
 
-### Existing database
-If `StudentGradesDB` already exists, do **not** rerun the setup script. Run `Student_Grades_Management_System/Database/GradeAudit_Migration.sql` once to add the audit table without deleting existing records.
+1. Open `Student_Grades_Management_System/Database/StudentGradesDB_Setup.sql` in SQL Server Management Studio.
+2. Execute the script.
+3. The script creates the database, tables, sample records, and grade audit table.
 
-### Run the application
-1. The app uses Windows Integrated Security. By default it connects to `DESKTOP-86VJV2K\SQLEXPRESS01`. On another computer, set the Windows environment variable `STUDENT_GRADES_SQL_SERVER` to the local SQL Server instance name (for example `localhost\SQLEXPRESS`) before launching Visual Studio.
-2. Open `Student_Grades_Management_System.slnx` in Visual Studio 2022 with the .NET 9 Windows Desktop workload. Restore NuGet packages, build, and run.
-3. The Grades page supports Add, Edit, Delete, search, and course filtering. Grade writes use parameterized commands and an audit insert in the same SQL transaction; a failed operation rolls back the related changes. Student and course lookup lists in the grade editor use a disconnected `DataSet` filled by `SqlDataAdapter`.
+**Important:** The setup script intentionally stops if the project tables already exist. Do not execute it against an existing project database.
 
-### Final verification checklist
-- Verify that the SQL Server instance name is correct and that `StudentGradesDB` exists.
-- Test adding a grade, then confirm it appears in the grid and remains after restarting the app.
-- Edit a grade and confirm the score, letter grade, and pass/fail status refresh.
-- Delete a grade and confirm it disappears while its audit entry remains in `dbo.GradeAudit`.
-- Try adding a second grade for the same student/course pair; the unique constraint should reject it with a clear error.
-- Test course filtering and search together.
-- Test a student/course selection and a score at both ends of the allowed range (0 and 100).
-- Test transaction rollback by inducing a controlled database error in a test database only; do not experiment on production data.
+### Existing Database
 
-## Grading policy used by this project
+If `StudentGradesDB` already exists:
 
-The project uses one consistent default grading scale because no institution-specific scale was supplied:
+1. Back up the database first.
+2. Do not rerun the fresh database setup script.
+3. Run the appropriate migration script only when required.
 
-| Score | Letter grade | Result |
+Available migration scripts:
+
+- `GradeAudit_Migration.sql`: Adds the grade audit table without deleting existing records.
+- `GradeRules_Migration.sql`: Recalculates existing `LetterGrade` and `Status` values based on the stored `Score`.
+
+The grading migration does not insert or delete grade records or change `GradeID`, `StudentID`, `CourseID`, or `Score`.
+
+### Running the Application
+
+1. The application uses Windows Integrated Security.
+2. Set `STUDENT_GRADES_SQL_SERVER` to the local SQL Server instance name when running on another computer.
+3. Open `Student_Grades_Management_System.slnx` in Visual Studio 2022.
+4. Restore NuGet packages, rebuild the solution, and run the application.
+
+### Grades Management
+
+The Grades page supports:
+
+- Add grades.
+- Edit grades.
+- Delete grades.
+- Search grades.
+- Filter grades by course.
+
+Grade database operations use parameterized SQL commands.
+
+Grade changes and their corresponding audit entries are handled within the same SQL transaction. If an operation fails, the related changes are rolled back.
+
+Student and course lookup lists in the grade editor use a disconnected `DataSet` filled through `SqlDataAdapter`.
+
+## Final Verification Checklist
+
+Before submission, verify the following:
+
+- [ ] The SQL Server instance name is correct.
+- [ ] The `StudentGradesDB` database exists.
+- [ ] The application opens successfully.
+- [ ] Adding a grade works correctly.
+- [ ] Newly added grades appear in the grid and remain after restarting the application.
+- [ ] Editing a grade updates the score, letter grade, and pass/fail status.
+- [ ] Deleting a grade removes it from the grid while preserving its audit entry in `dbo.GradeAudit`.
+- [ ] Adding a second grade for the same student/course pair is rejected by the unique constraint with a clear error.
+- [ ] Course filtering and search work together.
+- [ ] Student and course selection work correctly.
+- [ ] Scores at both ends of the allowed range (0 and 100) are handled correctly.
+- [ ] Transaction rollback is tested using a disposable test database only.
+
+For a safe test of transaction rollback, follow [`ROLLBACK_TEST_GUIDE.md`](ROLLBACK_TEST_GUIDE.md).
+
+Never force database errors against the original database or production data.
+
+## Grading Policy
+
+The project uses one consistent default grading scale because no institution-specific grading scale was supplied.
+
+| Score | Letter Grade | Result |
 |---|---|---|
 | 95–100 | A+ | Passed |
 | 90–94.99 | A | Passed |
@@ -80,64 +141,152 @@ The project uses one consistent default grading scale because no institution-spe
 | 50–69.99 | D | Passed |
 | Below 50 | F | Failed |
 
-The pass threshold is 50, matching the existing sample-data pass/fail convention and the Dashboard GPA conversion. GPA point conversion is: 90+=4.0, 85+=3.7, 80+=3.3, 75+=3.0, 70+=2.7, 65+=2.4, 60+=2.0, 50+=1.0, below 50=0.0. This is a project default, not a claim about a university's official grading regulations.
+The passing threshold is 50.
 
-The application calculates the displayed letter grade and pass/fail status from each score, so older stored labels do not cause inconsistent screens or reports. The setup script normalizes labels only when creating a fresh database; it does not update an existing database.
+### GPA Point Conversion
 
-## Grading policy and existing database
+| Score | GPA Points |
+|---|---|
+| 90 and above | 4.0 |
+| 85 and above | 3.7 |
+| 80 and above | 3.3 |
+| 75 and above | 3.0 |
+| 70 and above | 2.7 |
+| 65 and above | 2.4 |
+| 60 and above | 2.0 |
+| 50 and above | 1.0 |
+| Below 50 | 0.0 |
 
-The application uses one letter-grade/pass-status policy: A+ (95-100), A (90-<95), B+ (85-<90), B (80-<85), C+ (75-<80), C (70-<75), D (50-<70), and F (<50). A score of 50 or higher is Passed; below 50 is Failed. The SQL setup script normalizes its 104 sample rows from Score using this same policy.
+This grading scale is a project default, not an official university grading regulation.
 
-If `StudentGradesDB` already exists, back it up first, then run `Student_Grades_Management_System/Database/GradeRules_Migration.sql` in SSMS to recalculate only `LetterGrade` and `Status` from each existing `Score`. It does not insert/delete grade records or change GradeID, StudentID, CourseID, or Score. Do not run the fresh database setup script against an existing database.
+The application calculates the displayed letter grade and pass/fail status from each score to maintain consistency across screens and reports.
 
-For a safe test of the actual C# transaction rollback, follow [ROLLBACK_TEST_GUIDE.md](ROLLBACK_TEST_GUIDE.md). The test requires a disposable restored database; never force failures against the original database.
+The fresh database setup script normalizes the sample records using the same grading policy. For an existing database, use `GradeRules_Migration.sql` when an update to existing grading labels is required.
 
 ## CS312 Stage 3 — Async Processing and TCP Chat
 
-Stage 3 is integrated into the existing application. The **Async / TCP Chat** navigation entry is available from Dashboard, Students, Courses, Grades, and Reports.
+Stage 3 is integrated into the existing Student Grades Management System.
 
-### Async grade analysis
-- Reads actual rows from `dbo.Grades` in the existing `StudentGradesDB`.
+The **Async / TCP Chat** navigation entry is available from:
+
+- Dashboard
+- Students
+- Courses
+- Grades
+- Reports
+
+Stage 3 adds asynchronous processing, multithreading demonstrations, and TCP network communication functionality to the existing application.
+
+### 1. Asynchronous Grade Analysis
+
+The application provides an asynchronous grade analysis feature that reads actual records from `dbo.Grades` in the existing `StudentGradesDB` database.
+
+Main features:
+
 - Uses asynchronous SqlClient connection, command, and reader operations.
-- Reports processed rows and percentage through `IProgress<T>` / `Progress<T>`.
-- Supports cancellation through `CancellationTokenSource` and `CancellationToken`.
-- Displays processed record count and average score. The analysis is read-only.
+- Reads actual grade records from SQL Server.
+- Uses `IProgress<T>` and `Progress<T>` to report processing progress.
+- Displays processed records and percentage through a ProgressBar and status label.
+- Supports cancellation using `CancellationTokenSource` and `CancellationToken`.
+- Calculates and displays the average score.
+- Displays the number of processed records.
 
-### TCP client/server chat
-- Default port: `5055`; the port can be changed before starting the server.
+The analysis is read-only and does not modify database records.
+
+### 2. TCP Client and Server Chat
+
+The project includes TCP Client and TCP Server functionality integrated into the application.
+
+Main features:
+
+- Default TCP port: `5055`.
+- The port can be changed before starting the server.
 - The server listens on all local network interfaces.
-- The client accepts an IP address or host name, allowing localhost and LAN connections.
-- Repeated **Connect Client** clicks create separate live TCP connections. Multiple independent application instances can also connect.
-- UTF-8 newline-delimited framing preserves message boundaries over TCP.
-- Each accepted client is handled independently; messages receive a server acknowledgement.
-- Per-connection `SemaphoreSlim` gates serialize writes.
-- Connection status, client counts, messages, timestamps, disconnects, and errors appear in Chat History.
+- The client accepts an IP address or hostname.
+- Supports localhost and LAN connections.
+- Repeated **Connect Client** clicks create separate live TCP connections.
+- Multiple independent application instances can also connect.
+- Each accepted client is handled independently.
+- Uses UTF-8 encoding for message transmission.
+- Uses newline-delimited message framing to identify message boundaries.
+- Messages receive a server acknowledgement.
+- Uses a per-connection `SemaphoreSlim` gate to serialize network writes.
+- Displays connection status, client counts, messages, timestamps, disconnects, and network errors in Chat History.
 
-See [STAGE3_TEST_GUIDE.md](STAGE3_TEST_GUIDE.md) for the step-by-step local multi-client test, independent-process test, optional cross-device test, and the CS312 demonstration checklist.
+The TCP connection remains available for exchanging multiple messages until the client disconnects or the connection is closed.
 
-### Verification status
-The supplied source package was inspected and updated. This editing environment does not have the .NET SDK or Windows Forms runtime, and it cannot connect to the user's SQL Server instance. Therefore a Windows `.NET 9` build, interactive UI test, database analysis run, and live TCP test have **not** been executed here. Run the steps in `STAGE3_TEST_GUIDE.md` on the target Windows environment before submission.
+### 3. Network Error Handling and Resource Management
 
+The application includes connection management and cleanup functionality.
+
+- Handles network exceptions.
+- Detects disconnected clients.
+- Removes disconnected clients from the active connection collection.
+- Disposes network resources when connections end.
+- Uses cancellation tokens to stop asynchronous operations.
+- Tracks background tasks and connection-related operations.
+- Performs cleanup when the server or application is stopped.
+
+### 4. Stage 3 Testing
+
+See [`STAGE3_TEST_GUIDE.md`](STAGE3_TEST_GUIDE.md) for:
+
+- Local multi-client testing.
+- Independent-process testing.
+- Optional cross-device network testing.
+- Server and client connection testing.
+- The CS312 Stage 3 demonstration checklist.
+
+### Verification Status
+
+The supplied source package was inspected and updated. However, a Windows .NET 9 build, interactive Windows Forms test, database analysis run, and live TCP test were not executed in the editing environment because the required .NET SDK, Windows Forms runtime, and access to the user's SQL Server instance were unavailable.
+
+Therefore, the project must be rebuilt and tested on the target Windows environment before final submission.
 
 ## CS312 Lab 11 — Multithreading and Async Processing
 
-### Why does the UI freeze?
+### Why Does the UI Freeze?
 
-In a Windows Forms application, the UI thread handles button clicks, screen updates, and user input. When a long-running operation runs directly on the UI thread, the application cannot process other interface events until the operation finishes. As a result, the application may temporarily stop responding. The Freeze Demo demonstrates this behavior.
+In a Windows Forms application, the UI thread handles:
 
-### How does the solution keep the UI responsive?
+- Button clicks.
+- Screen updates.
+- User input.
+- Other interface events.
 
-The responsive-work demo uses `Task.Run` to execute long-running work in the background, allowing the UI thread to remain responsive. Progress is displayed through the ProgressBar and Status Label. The operation can be cancelled using `CancellationTokenSource` and `CancellationToken`.
+When a long-running operation runs directly on the UI thread, the application cannot process other interface events until the operation finishes.
+
+As a result, the application may temporarily stop responding.
+
+The **Freeze Demo** demonstrates this behavior by intentionally blocking the UI thread.
+
+### How Does the Solution Keep the UI Responsive?
+
+The responsive-work demonstration uses `Task.Run` to execute long-running work in the background.
+
+This allows the UI thread to remain responsive while the background operation is running.
+
+The application demonstrates:
+
+- Background task execution.
+- Progress reporting through the ProgressBar and status label.
+- Cancellation using `CancellationTokenSource` and `CancellationToken`.
 
 ### Race Condition and Lock
 
-The Race Condition Demo runs concurrent operations that update a shared counter without synchronization. Some increments may be lost, causing the actual result to be lower than expected.
+The Race Condition Demo runs concurrent operations that update a shared counter without synchronization.
 
-The Safe Counter Demo uses `lock` to protect the shared counter. This prevents simultaneous updates to the protected section and ensures that the actual result matches the expected result.
+Some increments may be lost because multiple threads can access and modify the same shared variable concurrently.
+
+This can cause the actual result to be lower than the expected result.
+
+The Safe Counter Demo uses the C# `lock` statement to protect the shared counter.
+
+This ensures that only one thread at a time can execute the protected section, preventing simultaneous updates and ensuring that the actual result matches the expected result.
 
 ### Required Screenshots
 
-Include the following screenshots with the submission:
+Include the following screenshots in a folder named `screenshots` in the repository:
 
 1. `01-Freeze-Demo-Explanation.png`
 2. `02-Work-Running-With-Progress.png`
@@ -145,10 +294,57 @@ Include the following screenshots with the submission:
 4. `04-Unsafe-Counter-Result.png`
 5. `05-Safe-Counter-Result.png`
 
-### Submission
+Recommended folder structure:
 
-Submit the complete Visual Studio project as a ZIP file named:
+```text
+Student_Grades_Management_System/
+│
+├── screenshots/
+│   ├── 01-Freeze-Demo-Explanation.png
+│   ├── 02-Work-Running-With-Progress.png
+│   ├── 03-Cancelled-Operation.png
+│   ├── 04-Unsafe-Counter-Result.png
+│   └── 05-Safe-Counter-Result.png
+│
+├── Database/
+├── ...
+├── Student_Grades_Management_System.slnx
+└── README.md
+```
 
-`CS312_Lab11_StudentID_Name.zip`
+## Submission
 
-Replace `StudentID` and `Name` with your own student ID and name.
+### GitHub Repository Submission
+
+- Upload the latest complete version of the project to the team's GitHub repository.
+- The repository must include all previous project stages and the complete Stage 3 implementation.
+- Include the source code for both TCP Client and TCP Server functionality.
+- Include the required project files, database scripts, documentation, and Lab 11 screenshots.
+- Ensure that the repository contains the latest working version of the project.
+- Each team member must individually submit the GitHub repository link through the E-learning platform, according to the instructor's announcement.
+
+### Final Submission Requirements
+
+Before submitting the repository link, make sure:
+
+- [ ] All project stages are included.
+- [ ] The application builds successfully on the target Windows environment.
+- [ ] Database functionality works correctly.
+- [ ] Async processing and cancellation work.
+- [ ] Progress reporting works.
+- [ ] Multithreading demonstrations are available.
+- [ ] TCP Server and TCP Client are included.
+- [ ] At least two clients can connect simultaneously.
+- [ ] Messages can be exchanged and acknowledged.
+- [ ] Network disconnection and cleanup are handled correctly.
+- [ ] Required screenshots are included in the `screenshots` folder.
+- [ ] README and supporting documentation are included.
+- [ ] The latest GitHub repository link is submitted individually through E-learning.
+
+If the instructor separately requires a ZIP archive under the original Lab 11 submission instructions, prepare that archive as well. The GitHub repository link submission required by the latest Stage 3 announcement must still be completed.
+
+---
+
+**Project:** Student Grades Management System  
+**Course:** CS312  
+**Stage:** Stage 3 — Multithreading, Asynchronous Programming and Network Application Development
