@@ -1,4 +1,4 @@
-﻿
+
 using System.Collections.Concurrent;
 using System.Data;
 using System.Drawing;
@@ -269,7 +269,7 @@ namespace Student_Grades_Management_System
 
         public StageThreeForm()
         {
-            Text = "Stage 3 | Async Processing & TCP Chat";
+            Text = "Stage 3 | Grade Processing & TCP Notifications";
             StartPosition = FormStartPosition.CenterParent;
             MinimumSize = new Size(920, 680);
             Size = new Size(1180, 820);
@@ -322,7 +322,7 @@ namespace Student_Grades_Management_System
 
             var subtitle = new Label
             {
-                Text = "Background grade analysis  ·  Persistent TCP client/server chat",
+                Text = "Background grade analysis  ·  TCP grade-result notifications",
                 AutoSize = true,
                 Font = new Font("Segoe UI", 9.5F),
                 ForeColor = Muted,
@@ -372,7 +372,7 @@ namespace Student_Grades_Management_System
 
             layout.Controls.Add(new Label
             {
-                Text = "Reads actual grade records from the database asynchronously. You can keep using the application while it runs.",
+                Text = "Reads actual grade records asynchronously. When the server is running, the completed record count and average are sent to connected staff clients as a grade-analysis update.",
                 AutoSize = true,
                 ForeColor = Muted,
                 MaximumSize = new Size(900, 0),
@@ -422,7 +422,7 @@ namespace Student_Grades_Management_System
 
         private TabPage BuildNetworkTab()
         {
-            var tab = new TabPage("  TCP Client / Server Chat  ")
+            var tab = new TabPage("  TCP Grade Notifications  ")
             {
                 BackColor = Page,
                 Padding = new Padding(14)
@@ -1041,6 +1041,11 @@ namespace Student_Grades_Management_System
                     "Analysis",
                     $"Completed: {result.Count} grade records; average score {result.Average:0.00}.",
                     Sage);
+
+                // Connect the networking feature to the actual student-grades
+                // workflow: publish the completed analysis summary to staff
+                // clients connected to this application's TCP server.
+                await PublishGradeAnalysisAsync(result.Count, result.Average);
             }
             catch (OperationCanceledException)
             {
@@ -1302,6 +1307,43 @@ namespace Student_Grades_Management_System
             }
         }
 
+
+        private async Task PublishGradeAnalysisAsync(int recordCount, decimal average)
+        {
+            // A grade update is sent only when this application's TCP server
+            // is active and at least one remote client is connected.
+            CancellationTokenSource? currentServerCts = serverCts;
+            if (currentServerCts == null || serverPeers.IsEmpty)
+                return;
+
+            string update =
+                $"GRADE_ANALYSIS_UPDATE | Records: {recordCount} | Average: {average:0.00}";
+
+            try
+            {
+                await BroadcastToClientsAsync(update, currentServerCts.Token);
+                AppendChat(
+                    "Grade Update",
+                    "The completed grade-analysis summary was sent to connected TCP clients.",
+                    Sage);
+            }
+            catch (OperationCanceledException) when (currentServerCts.IsCancellationRequested)
+            {
+                AppendChat(
+                    "Grade Update",
+                    "The analysis finished, but the TCP server stopped before the update could be sent.",
+                    Rose);
+            }
+            catch (Exception ex)
+            {
+                // A notification failure must not turn a successful,
+                // read-only database analysis into a failed analysis.
+                AppendChat(
+                    "Network",
+                    $"Could not publish the grade-analysis update: {ex.Message}",
+                    Rose);
+            }
+        }
 
         private async Task BroadcastToClientsAsync(
             string message,
