@@ -163,11 +163,11 @@ The application calculates the displayed letter grade and pass/fail status from 
 
 The fresh database setup script normalizes the sample records using the same grading policy. For an existing database, use `GradeRules_Migration.sql` when an update to existing grading labels is required.
 
-## CS312 Stage 3 — Async Processing and TCP Chat
+## CS312 Stage 3 — Async Processing and TCP Grade Notifications
 
 Stage 3 is integrated into the existing Student Grades Management System.
 
-The **Async / TCP Chat** navigation entry is available from:
+The **Async / TCP Grade Notifications** navigation entry is available from:
 
 - Dashboard
 - Students
@@ -348,3 +348,17 @@ If the instructor separately requires a ZIP archive under the original Lab 11 su
 **Project:** Student Grades Management System  
 **Course:** CS312  
 **Stage:** Stage 3 — Multithreading, Asynchronous Programming and Network Application Development
+
+
+## Student-grades-related TCP notification
+
+The TCP feature is connected to the actual grade-analysis workflow. When the
+staff member runs the asynchronous grade analysis while the TCP server is
+running, the server sends connected clients a line in this format:
+
+`GRADE_ANALYSIS_UPDATE | Records: <count> | Average: <average>`
+
+This is a read-only summary notification. It does not expose individual
+student records, change database data, or add a payment/other external service.
+To demonstrate it, start the server, connect one or more clients, run Grade
+Analysis, and show the notification arriving in the connected client windows.
