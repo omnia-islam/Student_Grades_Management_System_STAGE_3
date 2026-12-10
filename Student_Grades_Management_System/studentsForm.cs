@@ -825,7 +825,7 @@ namespace Student_Grades_Management_System
             else if (ex.Number == 2627 || ex.Number == 2601)
             {
                 message =
-                    "A record with the same unique value already exists.";
+                    "This email address is already registered to another student. Please use a different email address.";
             }
             else
             {
