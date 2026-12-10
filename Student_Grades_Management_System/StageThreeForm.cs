@@ -97,8 +97,6 @@ namespace Student_Grades_Management_System
             MakeLabel("Local client connections: 0", 9);
 
         // Lab 11 demonstrations (built directly in code; no Designer file).
-        private readonly Button btnFreezeDemo =
-            MakeButton("Freeze UI Demo", Rose, Color.White);
         private readonly Button btnThreadDemo =
             MakeButton("Start Thread Demo", Sage, Color.White);
         private readonly Button btnStartTaskDemo =
@@ -642,7 +640,7 @@ namespace Student_Grades_Management_System
 
             layout.Controls.Add(new Label
             {
-                Text = "These small demonstrations cover Thread, UI freezing, Task.Run, progress, cancellation, race conditions, and lock synchronization.",
+                Text = "These demonstrations cover background Thread execution, Task.Run, progress, cancellation, race conditions, and lock synchronization.",
                 AutoSize = true,
                 ForeColor = Muted,
                 MaximumSize = new Size(900, 0),
@@ -659,7 +657,6 @@ namespace Student_Grades_Management_System
                 AutoSize = true,
                 WrapContents = true
             };
-            threadLayout.Controls.Add(btnFreezeDemo);
             threadLayout.Controls.Add(btnThreadDemo);
             threadLayout.Controls.Add(lblThreadStatus);
             threadPanel.Controls.Add(threadLayout);
@@ -762,7 +759,6 @@ namespace Student_Grades_Management_System
                 }
             };
 
-            btnFreezeDemo.Click += (_, _) => RunFreezeDemo();
             btnThreadDemo.Click += (_, _) => RunThreadDemo();
             btnStartTaskDemo.Click += async (_, _) => await RunLab11TaskDemoAsync();
             btnCancelTaskDemo.Click += (_, _) => CancelLab11TaskDemo();
@@ -805,16 +801,6 @@ namespace Student_Grades_Management_System
             lstLab11Log.Items.Clear();
 
             LogLab11("Lab 11 demonstrations were reset.");
-        }
-
-        private void RunFreezeDemo()
-        {
-            // Intentional UI-thread blocking for teaching purposes only.
-            lblLab11Status.Text = "Freeze demo: the UI is blocked for 2 seconds...";
-            LogLab11("Freeze demo started. The UI thread is deliberately blocked.");
-            Thread.Sleep(2000);
-            lblLab11Status.Text = "Freeze demo finished. The UI was unresponsive during the delay.";
-            LogLab11("Freeze demo finished. Use Task.Run for CPU-bound work to keep the UI responsive.");
         }
 
         private void RunThreadDemo()
