@@ -1,3 +1,4 @@
+
 /*
 Student Grades Management System
 Portable SQL Server setup script
@@ -13,6 +14,7 @@ SAFETY:
 - Stops if any project table already exists.
 - Does not drop tables or delete existing records.
 - Uses a transaction for table creation and sample data insertion.
+- Student emails must be unique when provided.
 */
 
 USE master;
@@ -60,6 +62,12 @@ BEGIN TRY
         Phone nvarchar(20) NULL,
         Department nvarchar(100) NULL
     );
+
+    -- Prevent duplicate student emails.
+    -- Multiple NULL email values are still allowed.
+    CREATE UNIQUE NONCLUSTERED INDEX UX_Students_Email
+        ON dbo.Students (Email)
+        WHERE Email IS NOT NULL;
 
     CREATE TABLE dbo.Courses
     (
