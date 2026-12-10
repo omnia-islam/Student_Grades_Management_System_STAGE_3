@@ -16,8 +16,8 @@ namespace Student_Grades_Management_System
 
         private void InitializeComponent()
         {
-            DataGridViewCellStyle dataGridViewCellStyle1 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle2 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle15 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle16 = new DataGridViewCellStyle();
             pnlSidebar = new Panel();
             picLogout = new PictureBox();
             picReports = new PictureBox();
@@ -127,11 +127,11 @@ namespace Student_Grades_Management_System
             // 
             // picGrades
             // 
-            picGrades.BackColor = Color.FromArgb(205, 170, 174);
+            picGrades.BackColor = Color.FromArgb(216, 191, 192);
             picGrades.Image = Properties.Resources.grades__1_;
-            picGrades.Location = new Point(18, 487);
+            picGrades.Location = new Point(18, 480);
             picGrades.Name = "picGrades";
-            picGrades.Size = new Size(27, 27);
+            picGrades.Size = new Size(27, 34);
             picGrades.SizeMode = PictureBoxSizeMode.Zoom;
             picGrades.TabIndex = 10;
             picGrades.TabStop = false;
@@ -174,23 +174,23 @@ namespace Student_Grades_Management_System
             // picLogo
             // 
             picLogo.Image = Properties.Resources.logo__1_;
-            picLogo.Location = new Point(33, 38);
+            picLogo.Location = new Point(43, 38);
             picLogo.Name = "picLogo";
-            picLogo.Size = new Size(124, 75);
+            picLogo.Size = new Size(115, 68);
             picLogo.SizeMode = PictureBoxSizeMode.Zoom;
             picLogo.TabIndex = 0;
             picLogo.TabStop = false;
             // 
             // btnGrades
             // 
-            btnGrades.BackColor = Color.FromArgb(205, 170, 174);
+            btnGrades.BackColor = Color.FromArgb(216, 191, 192);
             btnGrades.FlatAppearance.BorderSize = 0;
             btnGrades.FlatStyle = FlatStyle.Flat;
             btnGrades.Font = new Font("Segoe UI", 9F);
             btnGrades.ForeColor = Color.White;
             btnGrades.Location = new Point(0, 480);
             btnGrades.Name = "btnGrades";
-            btnGrades.Size = new Size(202, 42);
+            btnGrades.Size = new Size(202, 34);
             btnGrades.TabIndex = 4;
             btnGrades.Text = "Grades";
             btnGrades.UseVisualStyleBackColor = false;
@@ -199,7 +199,7 @@ namespace Student_Grades_Management_System
             // 
             lblAppName.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
             lblAppName.ForeColor = Color.White;
-            lblAppName.Location = new Point(0, 130);
+            lblAppName.Location = new Point(3, 131);
             lblAppName.Name = "lblAppName";
             lblAppName.Size = new Size(197, 40);
             lblAppName.TabIndex = 0;
@@ -268,16 +268,16 @@ namespace Student_Grades_Management_System
             pnlHeader.Controls.Add(picMenu);
             pnlHeader.Controls.Add(lbltitle);
             pnlHeader.Controls.Add(lblAdminName);
-            pnlHeader.Location = new Point(242, 0);
+            pnlHeader.Location = new Point(208, 0);
             pnlHeader.Name = "pnlHeader";
-            pnlHeader.Size = new Size(1208, 58);
+            pnlHeader.Size = new Size(1242, 58);
             pnlHeader.TabIndex = 8;
             // 
             // picAdmin
             // 
             picAdmin.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             picAdmin.Image = Properties.Resources.Gemini_Generated_Image_ysh2i4ysh2i4ysh2;
-            picAdmin.Location = new Point(1160, 15);
+            picAdmin.Location = new Point(1194, 15);
             picAdmin.Name = "picAdmin";
             picAdmin.Size = new Size(30, 30);
             picAdmin.SizeMode = PictureBoxSizeMode.Zoom;
@@ -311,7 +311,7 @@ namespace Student_Grades_Management_System
             lblAdminName.AutoSize = true;
             lblAdminName.Font = new Font("Segoe UI", 12F);
             lblAdminName.ForeColor = Color.FromArgb(31, 45, 75);
-            lblAdminName.Location = new Point(944, 13);
+            lblAdminName.Location = new Point(978, 13);
             lblAdminName.Name = "lblAdminName";
             lblAdminName.Size = new Size(195, 32);
             lblAdminName.TabIndex = 5;
@@ -391,15 +391,15 @@ namespace Student_Grades_Management_System
             dgvGrades.AllowUserToAddRows = false;
             dgvGrades.AllowUserToDeleteRows = false;
             dgvGrades.AllowUserToResizeRows = false;
-            dataGridViewCellStyle1.BackColor = Color.FromArgb(250, 249, 252);
-            dgvGrades.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle1;
+            dataGridViewCellStyle15.BackColor = Color.FromArgb(250, 249, 252);
+            dgvGrades.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle15;
             dgvGrades.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             dgvGrades.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dgvGrades.BackgroundColor = Color.FromArgb(246, 243, 240);
             dgvGrades.BorderStyle = BorderStyle.None;
             dgvGrades.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
             dgvGrades.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
-            dgvGrades.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle2;
+            dgvGrades.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle16;
             dgvGrades.ColumnHeadersHeight = 38;
             dgvGrades.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             dgvGrades.Columns.AddRange(new DataGridViewColumn[] { GradeID, StudentID, CourseName, Score, LetterGrade, Status });
